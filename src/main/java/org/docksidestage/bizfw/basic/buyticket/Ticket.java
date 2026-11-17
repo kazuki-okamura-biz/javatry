@@ -15,6 +15,7 @@
  */
 package org.docksidestage.bizfw.basic.buyticket;
 
+// TODO okamura author追加 (全体見直して) by jflute (2026/11/17)
 /**
  * @author jflute
  */
@@ -23,7 +24,7 @@ public class Ticket {
     // ===================================================================================
     //                                                                           Attribute
     //                                                                           =========
-    // TODO done okamura availableCountに変わったのに、trueの説明が書いてある by jflute (2026/10/29)
+    // done okamura availableCountに変わったのに、trueの説明が書いてある by jflute (2026/10/29)
     private final int displayPrice; // written on ticket, park guest can watch this
     private int availableCount; // チケットの残り使用可能回数。0になると使用不可
 
@@ -51,6 +52,12 @@ public class Ticket {
     // ===================================================================================
     //                                                                       Night In Park
     //                                                                       =============
+    // TODO okamura nightチケットで doInPark() を呼び出したときに例外にしたいところ by jflute (2026/11/17)
+    // 逆もまたしかり。普通チケットで doNightInPark() 呼び出しても同じ話。
+    // TODO okamura 夜をチェックする人は、ユーザーではなく内部システムなので... by jflute (2026/11/17)
+    // 自己申告を通すのではなく、中で夜チェックしたい。isNightは中で導出してもいいかなと。
+    // (そもそも夜って何時から？ってのが呼び出し側に任せてしまっているので判定がバラバラになる可能性)
+    // (100歩譲って引数で入れるとしても、nightって何時から？って定義をjavadocに書くなり欲しいところ)
     public void doNightInPark(boolean isNight) {
         if (!isNight) {
             throw new IllegalStateException("The Night Ticket is only available at night");

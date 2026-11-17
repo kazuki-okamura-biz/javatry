@@ -84,16 +84,20 @@ public class TicketBooth {
         // done okamura 修行++: quantity 2回登場するのどうにかしたい by jflute (2026/10/01)
         // $こんなんでいいのかな？と思いつつも
         // でも一行になってる、近いところにきたから、以前は良い。(行が分かれると片方違うバグが発生しやすい)
-        // TODO done okamura 修行#: 再び、quantityが2回登場するのどうにかしたい by jflute (2026/10/16)
+        // done okamura 修行#: 再び、quantityが2回登場するのどうにかしたい by jflute (2026/10/16)
         // $本当は実装したいことがあった。渡した変数自体を減らすみたいな...immutable/mutableもあるので...
         // いい発想。immutable/mutableのためらいはあるかもだけど、その発想やってみたら。
+        // #1on1: いいね。mutableではあるけど、immutable思想を徹底するのであれば... (2026/11/17)
+        // そもそもTicketBoothも違うよねって話なので、ここはmutableで自然かなと。
+        // 実務だとこういうmutableがDBになるので、immutableがしやすいだけ。
+        // どんだけimmutableしても、システム全体で見るとmutableはどこかにはある。
         doBuyPassport(handedMoney, oneDayPassportQuantity, ONE_DAY_PRICE);
         return new Ticket(ONE_DAY_PRICE, ONE_DAY_AVAILABLE);
     }
 
     // done okamura JavaDocコメントも入れておいてください (日本語の方で良い) by jflute (2026/10/01)
     // done okamura JavaDoc, 戻り値の説明をぜひ by jflute (2026/10/16)
-    // TODO done okamura @return, クラス名を書かなくてOK、チケット購入結果が重要 by jflute (2026/10/29)
+    // done okamura @return, クラス名を書かなくてOK、チケット購入結果が重要 by jflute (2026/10/29)
     // プログラムに書いてあることは書かなくて良い。
     // @param は識別のために変数名を書いている。一方で、型はやはり書いていない。
     //
@@ -118,6 +122,8 @@ public class TicketBooth {
     // でも5, 6, 7... day と増えた場合にメソッドが無限に増加してしまう...
     // 何かしらで共通化する（利用する側に購入の日数を指定してもらう？）なら、今度はdoBuyPassportで共通化したメリットが薄くなる...？
     public TicketBuyResult buyTwoDayPassport(Integer handedMoney) {
+        // TODO okamura 修行++: Quantityがすっきりしたので、TWO_DAY_PRICEもどうにかしたくなっちゃう by jflute (2026/11/17)
+        // TODO okamura お釣りの計算を一元管理したいところ、お釣り計算もれっきとしたビジネスロジック by jflute (2026/11/17)
         doBuyPassport(handedMoney, twoDayPassportQuantity, TWO_DAY_PRICE);
         return new TicketBuyResult(new Ticket(TWO_DAY_PRICE, TWO_DAY_AVAILABLE), handedMoney - TWO_DAY_PRICE);
     }
@@ -158,18 +164,55 @@ public class TicketBooth {
         quantity.buyPassport();
     }
 
+    // #1on1: value的オブジェクト (2026/11/17)
+    // DDDのvalue objectの話をからめて。
+    // #1on1: ファイル独立するか？内部のままにするか？ (2026/11/17)
+    // $迷ったところ
+    // 外向けではintで戻すスタイルなので、あくまで内部管理用のクラス。
+    // であれば、privateインナークラスもアリではある。
+    // 一方で、クラスが見づらくはなってくるので、こういうケースでも、
+    // 独立クラスでpublicにすることも多い。「まあ呼ばないでね」ってムード出すくらいでどうにか。
+    // (完璧なスコープを作るというのは難しいし、費用対効果が低いケースもあるから)
     /**
      * パスポートの在庫数だけを管理クラス
      * 購入されたら在庫数を減らす
      */
     private static class PassportQuantity {
+        // TODO okamura Quantityクラスの中でquantityは紛らわしいので... by jflute (2026/11/17)
+        // 呼び出し側の quantity.getQuantity() がなんのことやらになる。
+        // わりとこういうときはシンプルに value って名前にすることもある。
+        // e.g. String, Integer
         private int quantity = MAX_QUANTITY;
 
         //メソッド名に違和感...
         //decreaseだと"買う"という業務的意味が含まれない。そもそも"買う"というニュアンスはいらない？
-        public void buyPassport () { --quantity; }
+        // #1on1: 無機質にするか？色を付けるか？ (2026/11/17)
+        // $buyが意味を持ちすぎてるか？でも減らすだと...
+        //
+        // 一つは、業務的な意味をつけるにしても、e.g. decreaseForBuying() みたいに、
+        // 減らすけどbuyのためのものだよってニュアンスをつけても良いかなと。
+        // doBuyPassport()からさらにbuyPassport()だと、どこがbuyの中心地なのかわかりにくいかも。
+        //
+        // もう一つは、在庫を減らすって、buyだけなんだろうか？
+        // 在庫調整とか内部的な要因で在庫を減らすこともあるかも。
+        // って考えると、汎用的なdecrease()でもアリとも言える。
+        // この場合は逆に呼び出し側の業務の色をつけさせない考え方。
+        //
+        // 現状だと、buyingだろうがadminだろうがやること変わらない。
+        // でも将来のためにbuyingとadminと目的を分けておくというのも選択肢ではある。
+        // ただQuantityという小さな部品であることを考えるとちょっと大げさかも？？？
+        // 目的ごとにやることを変えるなら、その前のクラスでやっちゃうかも。
+        // e.g. 在庫Manager とか。
+        // 目的分けを Quantity自身でやるかどうか？Managerでやるかもしれない。
+        // Quantityクラスという概念に責務をどこまで持たせるか？次第。
+        // わりと入れ物クラス、在庫数の管理に特化するシンプルなクラスにすることも多い。
+        public void buyPassport() {
+            --quantity;
+        }
 
-        public int getQuantity () { return quantity; }
+        public int getQuantity() {
+            return quantity;
+        }
     }
 
     public static class TicketSoldOutException extends RuntimeException {

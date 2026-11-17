@@ -191,7 +191,7 @@ public class Step05ClassTest extends PlainTestCase {
         log(buyResult.getTicket().isAlreadyIn()); //should be true;
     }
 
-    // TODO jflute 次回1on1ここから (2026/10/29)
+    // done jflute 次回1on1ここから (2026/10/29)
     /**
      * Accurately determine whether type of bought ticket is two-day passport or not by if-statement. (fix Ticket classes if needed) <br>
      * (買ったチケットの種別がTwoDayPassportなのかどうかをif文で正確に判定してみましょう。(必要ならTicketクラスたちを修正))
@@ -209,6 +209,10 @@ public class Step05ClassTest extends PlainTestCase {
     // uncomment when you implement this exercise
     private void showTicketIfNeeds(Ticket ticket) {
         // マジックナンバー気になる...
+        // #1on1: 価格が変わったらif文破綻、もう一つの破綻ケースは？ (2026/11/17)
+        // $TwoDayがそもそもなくなったら → 確かになくなってもifは動き続ける
+        // たまたま同じ価格の新しいパスポートが追加されたら...それも入っちゃう。
+        // TODO okamura 同じ価格の新しいパスポートが追加されても修正なくifを存続させたい by jflute (2026/11/17)
         if (ticket.getDisplayPrice() == 13200) { // write determination for two-day passport
             log("two-day passport");
         } else {
@@ -216,6 +220,7 @@ public class Step05ClassTest extends PlainTestCase {
         }
     }
 
+    // TODO jflute 次回1on1ここから (2026/11/17)
     // ===================================================================================
     //                                                                           Good Luck
     //                                                                           =========
