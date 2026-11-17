@@ -16,6 +16,8 @@
 package org.docksidestage.bizfw.basic.buyticket;
 
 // done okamura author追加お願いします by jflute (2026/10/01)
+// TODO okamura [読み物課題] 良かったことを続けるために、良かったことを見失わないこと by jflute (2026/11/17)
+// https://jflute.hatenadiary.jp/entry/20170826/keepgoodtime
 /**
  * @author jflute
  * @kazuki-okamura-biz
