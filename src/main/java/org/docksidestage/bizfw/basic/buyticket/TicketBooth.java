@@ -16,7 +16,7 @@
 package org.docksidestage.bizfw.basic.buyticket;
 
 // done okamura author追加お願いします by jflute (2026/10/01)
-// TODO okamura [読み物課題] 良かったことを続けるために、良かったことを見失わないこと by jflute (2026/11/17)
+// TODO done okamura [読み物課題] 良かったことを続けるために、良かったことを見失わないこと by jflute (2026/11/17)
 // https://jflute.hatenadiary.jp/entry/20170826/keepgoodtime
 /**
  * @author jflute
@@ -137,7 +137,8 @@ public class TicketBooth {
 
     public TicketBuyResult buyNightOnlyTwoDayPassport(Integer handedMoney) {
         doBuyPassport(handedMoney, nightOnlyTwoDayPassportQuantity, NIGHT_ONLY_TWO_DAY_PRICE);
-        return new TicketBuyResult(new Ticket(NIGHT_ONLY_TWO_DAY_PRICE, TWO_DAY_AVAILABLE), handedMoney - NIGHT_ONLY_TWO_DAY_PRICE);
+        // trueというマジックナンバー(?)があるのが気になる...。
+        return new TicketBuyResult(new Ticket(NIGHT_ONLY_TWO_DAY_PRICE, TWO_DAY_AVAILABLE, true), handedMoney - NIGHT_ONLY_TWO_DAY_PRICE);
     }
 
     // done? okamura publicなbuyとprivateなbuyを区分けするテクニックがある by jflute (2026/10/01)
@@ -152,7 +153,7 @@ public class TicketBooth {
      * @param price 料金
      */
     private void doBuyPassport(Integer handedMoney, PassportQuantity quantity, int price) {
-        if (quantity.getQuantity() <= 0) {
+        if (quantity.getValue() <= 0) {
             throw new TicketSoldOutException("Sold out");
         }
         if (handedMoney < price) {
@@ -180,11 +181,11 @@ public class TicketBooth {
      * 購入されたら在庫数を減らす
      */
     private static class PassportQuantity {
-        // TODO okamura Quantityクラスの中でquantityは紛らわしいので... by jflute (2026/11/17)
-        // 呼び出し側の quantity.getQuantity() がなんのことやらになる。
+        // TODO done okamura Quantityクラスの中でquantityは紛らわしいので... by jflute (2026/11/17)
+        // 呼び出し側の quantity.getValue() がなんのことやらになる。
         // わりとこういうときはシンプルに value って名前にすることもある。
         // e.g. String, Integer
-        private int quantity = MAX_QUANTITY;
+        private int value = MAX_QUANTITY;
 
         //メソッド名に違和感...
         //decreaseだと"買う"という業務的意味が含まれない。そもそも"買う"というニュアンスはいらない？
@@ -209,11 +210,11 @@ public class TicketBooth {
         // Quantityクラスという概念に責務をどこまで持たせるか？次第。
         // わりと入れ物クラス、在庫数の管理に特化するシンプルなクラスにすることも多い。
         public void buyPassport() {
-            --quantity;
+            --value;
         }
 
-        public int getQuantity() {
-            return quantity;
+        public int getValue() {
+            return value;
         }
     }
 
@@ -268,16 +269,16 @@ public class TicketBooth {
     //
     // 以前: OneDayのquantityを戻してたけど、OneDayしかなかったので、
     // OneDayというニュアンスが弱かった。
-    // getQuantity()が、OneDayの在庫を示してたのか、TicketBoothの(total)在庫を示してたのか、
+    // getValue()が、OneDayの在庫を示してたのか、TicketBoothの(total)在庫を示してたのか、FTODO
     // そこが曖昧になっていた可能性も考えられる。(呼び出し側がどういうつもりで呼んでたのか？)
     // 以前は、そこが曖昧でも辻褄が合ってた。OneDayしかないから。
     //
     public int getOneDayPassportQuantity() {
-        return oneDayPassportQuantity.getQuantity();
+        return oneDayPassportQuantity.getValue();
     }
 
     public int getTwoDayPassportQuantity() {
-        return twoDayPassportQuantity.getQuantity();
+        return twoDayPassportQuantity.getValue();
     }
 
     public Integer getSalesProceeds() {

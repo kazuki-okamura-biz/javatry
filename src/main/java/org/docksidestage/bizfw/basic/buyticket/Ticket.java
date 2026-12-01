@@ -15,9 +15,13 @@
  */
 package org.docksidestage.bizfw.basic.buyticket;
 
-// TODO okamura author追加 (全体見直して) by jflute (2026/11/17)
+// TODO done okamura author追加 (全体見直して) by jflute (2026/11/17)
+
+import java.time.LocalTime;
+
 /**
  * @author jflute
+ * @author kazuki-okamura-biz
  */
 public class Ticket {
 
@@ -27,40 +31,72 @@ public class Ticket {
     // done okamura availableCountに変わったのに、trueの説明が書いてある by jflute (2026/10/29)
     private final int displayPrice; // written on ticket, park guest can watch this
     private int availableCount; // チケットの残り使用可能回数。0になると使用不可
+    private final boolean isNightTicket; // 夜専用のチケットかどうか
+    private final LocalTime nowTime = LocalTime.now(); // 現在時刻。夜かどうかの判定に使う
+    /**
+     * 6:00~18:00を昼、18:00~翌6:00を夜とする
+     */
+    private final LocalTime daytimeStart = LocalTime.of(6, 0);
+    private final LocalTime nightStart = LocalTime.of(18, 0);
 
     // ===================================================================================
     //                                                                         Constructor
     //                                                                         ===========
-    public Ticket(int displayPrice, int availableCount) {
+    public Ticket(int displayPrice, int availableCount, boolean isNightTicket) {
         this.displayPrice = displayPrice;
         this.availableCount = availableCount;
+        this.isNightTicket = isNightTicket;
+    }
+
+    public Ticket(int displayPrice, int availableCount) {
+        this(displayPrice, availableCount, false);
     }
 
     // ===================================================================================
     //                                                                             In Park
     //                                                                             =======
+
+    /**
+     * 今が昼かどうかを判定するヘルパーメソッド
+     * @param nowTime 今の時間
+     * @return boolean trueなら昼、falseなら夜
+     */
+    private boolean isDaytime(LocalTime nowTime) {
+        // 1つのif文にできるけど、読み手からはわかりづらそう...
+        if (nowTime.isBefore(daytimeStart)) {
+            return false;
+        }
+        if (nowTime.equals(nightStart) || nowTime.isAfter(nightStart)) {
+            return false;
+        }
+        return true;
+    }
+
     // doInParkの想定仕様が不明...
     // twoDayだったら2回使い切ったらIn Park判定？
     // #1on1: ↑でOKです (2026/10/29)
     public void doInPark() {
+        if (isNightTicket) {
+            throw new IllegalStateException("This is night ticket!");
+        }
         if (availableCount == 0) {
             throw new IllegalStateException("Already in park by this ticket: displayedPrice=" + displayPrice);
         }
         --availableCount;
     }
 
-    // ===================================================================================
-    //                                                                       Night In Park
-    //                                                                       =============
-    // TODO okamura nightチケットで doInPark() を呼び出したときに例外にしたいところ by jflute (2026/11/17)
+    // TODO done okamura nightチケットで doInPark() を呼び出したときに例外にしたいところ by jflute (2026/11/17)
     // 逆もまたしかり。普通チケットで doNightInPark() 呼び出しても同じ話。
-    // TODO okamura 夜をチェックする人は、ユーザーではなく内部システムなので... by jflute (2026/11/17)
+    // TODO done okamura 夜をチェックする人は、ユーザーではなく内部システムなので... by jflute (2026/11/17)
     // 自己申告を通すのではなく、中で夜チェックしたい。isNightは中で導出してもいいかなと。
     // (そもそも夜って何時から？ってのが呼び出し側に任せてしまっているので判定がバラバラになる可能性)
     // (100歩譲って引数で入れるとしても、nightって何時から？って定義をjavadocに書くなり欲しいところ)
-    public void doNightInPark(boolean isNight) {
-        if (!isNight) {
-            throw new IllegalStateException("The Night Ticket is only available at night");
+    public void doNightInPark() {
+        if (!isNightTicket) {
+            throw new IllegalStateException("This is not night ticket!");
+        }
+        if (isDaytime(nowTime)) {
+            throw new IllegalStateException("This ticket is only available at night");
         }
         if (availableCount == 0) {
             throw new IllegalStateException("Already in park by this ticket: displayedPrice=" + displayPrice);

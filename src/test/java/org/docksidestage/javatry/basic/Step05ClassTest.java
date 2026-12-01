@@ -250,9 +250,9 @@ public class Step05ClassTest extends PlainTestCase {
         TicketBooth booth = new TicketBooth();
         TicketBuyResult buyResult = booth.buyNightOnlyTwoDayPassport(10000);
         log(buyResult.getTicket().isAlreadyIn()); //should be false;
-        buyResult.getTicket().doNightInPark(true);
+        buyResult.getTicket().doNightInPark();
         log(buyResult.getTicket().isAlreadyIn()); //should be false;
-        buyResult.getTicket().doNightInPark(true);
+        buyResult.getTicket().doNightInPark();
         log(buyResult.getTicket().isAlreadyIn()); //should be true;
         //        buyResult.getTicket().doNightInPark(false);
     }
