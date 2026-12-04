@@ -16,8 +16,27 @@
 package org.docksidestage.bizfw.basic.buyticket;
 
 // done okamura author追加お願いします by jflute (2026/10/01)
-// TODO done okamura [読み物課題] 良かったことを続けるために、良かったことを見失わないこと by jflute (2026/11/17)
+// done okamura [読み物課題] 良かったことを続けるために、良かったことを見失わないこと by jflute (2026/11/17)
 // https://jflute.hatenadiary.jp/entry/20170826/keepgoodtime
+// #1on1: チームで明文化せずにやっていた良いこと... (2026/12/04)
+// 人の入れ替わりなどで気づいたらされなくなっていたみたいなこともある。
+// その今のチームの良いところを意識化しておくことも大事。
+
+// #1on1: コードは突き詰めるとまだまだ改善できるもの (2026/12/04)
+// 業務だとなんだかんだ80点とか少し妥協したくらいでリリースされているもの。
+// いかにうまく妥協するかが大事だったりする。
+// このくらいでいいよね？って線引きに自身を持てるか？
+// 実は、妥当な妥協って難しい。
+// $業務の要件定義や設計で...最低限って言っても最低限って？
+// 一度、行き着くところまで行ってみた経験があると、全体像がわかって、妥協点がわかりやすくなる。
+// なんで妥協点がわからないか？最低限がわからないか？フル(ゴール)を知らないから。
+// フルを知らなければ、何を外していいのか？がわからない。
+// だからこそ、javatryとかでフルのTicketBoothを作ってもらいたい。
+// そうすると、実際の実務の制限がある環境で照らし合わせたら、
+// あれは要らない、あれは絶対あったほうが良い、とかわかるようになりやすい。
+//
+// 別途フルを突き詰める機会があると良い。(javatryがその役割の一つ)
+
 /**
  * @author jflute
  * @kazuki-okamura-biz
@@ -130,6 +149,23 @@ public class TicketBooth {
         return new TicketBuyResult(new Ticket(TWO_DAY_PRICE, TWO_DAY_AVAILABLE), handedMoney - TWO_DAY_PRICE);
     }
 
+    // #1on1: コピペの話。ロジックのまんまコピペはしないにしても、雛形としてのコピペは事務作業上ある話 (2026/12/04)
+    // 厳密にはコピペという作業はなくなってない。どうしてもある。(最小限にするけど)
+    // のときに、コピペミスを起こさないようにしたいところ。
+    // $検索させて光らせる
+    // スーパーGood。そういう些細な工夫をするしないの差は大きい。
+    // jflute:
+    // o 修正を一括置換を使ってやる (ただ、独立ファイルでやる)
+    // o 漏れがないかを検索を使って確認 (色々な単語のパターンで検索)
+    //
+    // 間違いが多い人なのか少ない人なのかの分かれ道。
+    // しょうもないところで一つバグを出してしまうのはもったいない。
+    //
+    // エディターの基本機能をしっかり使うこなすの大事。
+    // ものづくりスキル。
+    // $jkcode.txtは終わったら内容を削除しているのか？
+    // jkmemo.txt, jkcode.txtで分けている、残すならjkmemo.txtというルールなので...
+    // jkcode.txtに残ってたら即削除してよいという自分ルール。
     public TicketBuyResult buyFourDayPassport(Integer handedMoney) {
         doBuyPassport(handedMoney, fourDayPassportQuantity, FOUR_DAY_PRICE);
         return new TicketBuyResult(new Ticket(FOUR_DAY_PRICE, FOUR_DAY_AVAILABLE), handedMoney - FOUR_DAY_PRICE);
@@ -181,7 +217,7 @@ public class TicketBooth {
      * 購入されたら在庫数を減らす
      */
     private static class PassportQuantity {
-        // TODO done okamura Quantityクラスの中でquantityは紛らわしいので... by jflute (2026/11/17)
+        // done okamura Quantityクラスの中でquantityは紛らわしいので... by jflute (2026/11/17)
         // 呼び出し側の quantity.getValue() がなんのことやらになる。
         // わりとこういうときはシンプルに value って名前にすることもある。
         // e.g. String, Integer

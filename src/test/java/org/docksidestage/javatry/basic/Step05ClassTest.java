@@ -220,7 +220,7 @@ public class Step05ClassTest extends PlainTestCase {
         }
     }
 
-    // TODO jflute 次回1on1ここから (2026/11/17)
+    // done jflute 次回1on1ここから (2026/11/17)
     // ===================================================================================
     //                                                                           Good Luck
     //                                                                           =========
