@@ -56,6 +56,13 @@ public class TicketBooth {
     private static final int TWO_DAY_AVAILABLE = 2;
     private static final int FOUR_DAY_AVAILABLE = 4;
 
+    // 一旦イメージだけ作ってます...
+    // ちゃんとした対応は次回行います...
+    private static final PassportProduct OneDay = new PassportProduct(7400, 1, false);
+    private static final PassportProduct TwoDay = new PassportProduct(13200, 2, false);
+    private static final PassportProduct FourDay = new PassportProduct(22400, 4, false);
+    private static final PassportProduct NightOnlyTwoDay = new PassportProduct(7400, 2, true);
+
     // ===================================================================================
     //                                                                           Attribute
     //                                                                           =========
@@ -203,6 +210,43 @@ public class TicketBooth {
         }
         quantity.buyPassport();
     }
+
+    /**
+     * パスポートの値段、在庫、利用可能日数、夜用かどうか　を一元管理するクラス
+     */
+    private static class PassportProduct {
+        private final int price;
+        private final int availableDays;
+        private final boolean nightOnly;
+        private final PassportQuantity quantity = new PassportQuantity();
+
+        private PassportProduct(int price, int availableDays, boolean nightOnly) {
+            this.price = price;
+            this.availableDays = availableDays;
+            this.nightOnly = nightOnly;
+        }
+
+        public int getPrice() {
+            return price;
+        }
+
+        public int getAvailableDays() {
+            return availableDays;
+        }
+
+        public boolean isNightOnly() {
+            return nightOnly;
+        }
+
+        public int getQuantity() {
+            return quantity.getValue();
+        }
+    }
+
+    private int calcChange(Integer handedMoney, int ticketPrice) {
+        return handedMoney - ticketPrice;
+    }
+    
 
     // #1on1: value的オブジェクト (2026/11/17)
     // DDDのvalue objectの話をからめて。

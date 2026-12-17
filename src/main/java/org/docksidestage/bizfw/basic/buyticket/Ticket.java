@@ -29,14 +29,14 @@ public class Ticket {
     //                                                                           Attribute
     //                                                                           =========
     // done okamura availableCountに変わったのに、trueの説明が書いてある by jflute (2026/10/29)
+    private final int numberOfDays; // 何日使えるチケットか
     private final int displayPrice; // written on ticket, park guest can watch this
     private int availableCount; // チケットの残り使用可能回数。0になると使用不可
     private final boolean isNightTicket; // 夜専用のチケットかどうか
 
-    // TODO okamura インスタンス変数の初期化タイミングでnow()すると... by jflute (2026/12/04)
+    // TODO done okamura インスタンス変数の初期化タイミングでnow()すると... by jflute (2026/12/04)
     // チケット発行時間になって、以降動かないので、doInPark()タイミングとズレる可能性ある。
     // doInPark()したタイミングのnowじゃないといけない。
-    private final LocalTime nowTime = LocalTime.now(); // 現在時刻。夜かどうかの判定に使う
 
     // #1on1: 時間を内部で制御するようにしたことはGood (2026/12/04)
     // 一方で、確かに営業時間のことをもうちょい考えたいところではあるかも。
@@ -49,9 +49,10 @@ public class Ticket {
     // ===================================================================================
     //                                                                         Constructor
     //                                                                         ===========
-    public Ticket(int displayPrice, int availableCount, boolean isNightTicket) {
+    public Ticket(int displayPrice, int numberOfDays, boolean isNightTicket) {
         this.displayPrice = displayPrice;
-        this.availableCount = availableCount;
+        this.numberOfDays = numberOfDays;
+        this.availableCount = numberOfDays;
         this.isNightTicket = isNightTicket;
     }
 
@@ -62,12 +63,48 @@ public class Ticket {
     // ===================================================================================
     //                                                                             In Park
     //                                                                             =======
-    // TODO okamura privateなヘルパーメソッド、利用しているpublicよりも下に置きたいところ by jflute (2026/12/04)
+    // TODO done okamura privateなヘルパーメソッド、利用しているpublicよりも下に置きたいところ by jflute (2026/12/04)
     // javaの慣習としては、publicが上、privateが下。
     // もちろんカテゴライズしてスコープで区切った上でそうするとか応用もあるけど...
     // 基本はpublicからprivateという感じ。
     // そこが派生して、private to private でも呼び出しが上のイメージが強い。
     // あと、そもそもTicketBoothとかとのコード体裁デザインの統一感。
+
+    // doInParkの想定仕様が不明...
+    // twoDayだったら2回使い切ったらIn Park判定？
+    // #1on1: ↑でOKです (2026/10/29)
+    public void doInPark() {
+        if (isNightTicket) {
+            throw new IllegalStateException("This is night ticket!");
+        }
+        // TODO done okamura この4行のロジックは絶対にnightと同じでないといけないので、切り出したいところ by jflute (2026/12/04)
+        useOnce();
+    }
+
+    // done okamura nightチケットで doInPark() を呼び出したときに例外にしたいところ by jflute (2026/11/17)
+    // 逆もまたしかり。普通チケットで doNightInPark() 呼び出しても同じ話。
+    // done okamura 夜をチェックする人は、ユーザーではなく内部システムなので... by jflute (2026/11/17)
+    // 自己申告を通すのではなく、中で夜チェックしたい。isNightは中で導出してもいいかなと。
+    // (そもそも夜って何時から？ってのが呼び出し側に任せてしまっているので判定がバラバラになる可能性)
+    // (100歩譲って引数で入れるとしても、nightって何時から？って定義をjavadocに書くなり欲しいところ)
+    public void doNightInPark() {
+        LocalTime nowTime = LocalTime.now(); // 現在時刻。夜かどうかの判定に使う
+        if (!isNightTicket) {
+            throw new IllegalStateException("This is not night ticket!");
+        }
+        if (isDaytime(nowTime)) {
+            throw new IllegalStateException("This ticket is only available at night");
+        }
+        useOnce();
+    }
+
+    private void useOnce() {
+        if (availableCount == 0) {
+            throw new IllegalStateException("Already in park by this ticket: displayedPrice=" + displayPrice);
+        }
+        --availableCount;
+    }
+
     /**
      * 今が昼かどうかを判定するヘルパーメソッド
      * @param nowTime 今の時間
@@ -84,42 +121,11 @@ public class Ticket {
         return true;
     }
 
-    // doInParkの想定仕様が不明...
-    // twoDayだったら2回使い切ったらIn Park判定？
-    // #1on1: ↑でOKです (2026/10/29)
-    public void doInPark() {
-        if (isNightTicket) {
-            throw new IllegalStateException("This is night ticket!");
-        }
-        // TODO okamura この4行のロジックは絶対にnightと同じでないといけないので、切り出したいところ by jflute (2026/12/04)
-        if (availableCount == 0) {
-            throw new IllegalStateException("Already in park by this ticket: displayedPrice=" + displayPrice);
-        }
-        --availableCount;
-    }
-
-    // done okamura nightチケットで doInPark() を呼び出したときに例外にしたいところ by jflute (2026/11/17)
-    // 逆もまたしかり。普通チケットで doNightInPark() 呼び出しても同じ話。
-    // done okamura 夜をチェックする人は、ユーザーではなく内部システムなので... by jflute (2026/11/17)
-    // 自己申告を通すのではなく、中で夜チェックしたい。isNightは中で導出してもいいかなと。
-    // (そもそも夜って何時から？ってのが呼び出し側に任せてしまっているので判定がバラバラになる可能性)
-    // (100歩譲って引数で入れるとしても、nightって何時から？って定義をjavadocに書くなり欲しいところ)
-    public void doNightInPark() {
-        if (!isNightTicket) {
-            throw new IllegalStateException("This is not night ticket!");
-        }
-        if (isDaytime(nowTime)) {
-            throw new IllegalStateException("This ticket is only available at night");
-        }
-        if (availableCount == 0) {
-            throw new IllegalStateException("Already in park by this ticket: displayedPrice=" + displayPrice);
-        }
-        --availableCount;
-    }
-
     // ===================================================================================
     //                                                                            Accessor
     //                                                                            ========
+    public int getNumberOfDays() { return numberOfDays; }
+
     public int getDisplayPrice() {
         return displayPrice;
     }
@@ -145,6 +151,8 @@ public class Ticket {
     // 分析して深掘りして論理の線を広げていくこと。
     // 振り返り習慣、最初はKPTのようなフレームワーク、徐々に脳内で。
     //
+    public boolean getIsNightTicket() { return isNightTicket; }
+
     public boolean isAlreadyIn() {
         return availableCount == 0;
     }

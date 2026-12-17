@@ -212,8 +212,8 @@ public class Step05ClassTest extends PlainTestCase {
         // #1on1: 価格が変わったらif文破綻、もう一つの破綻ケースは？ (2026/11/17)
         // $TwoDayがそもそもなくなったら → 確かになくなってもifは動き続ける
         // たまたま同じ価格の新しいパスポートが追加されたら...それも入っちゃう。
-        // TODO okamura 同じ価格の新しいパスポートが追加されても修正なくifを存続させたい by jflute (2026/11/17)
-        if (ticket.getDisplayPrice() == 13200) { // write determination for two-day passport
+        // TODO done okamura 同じ価格の新しいパスポートが追加されても修正なくifを存続させたい by jflute (2026/11/17)
+        if (ticket.getNumberOfDays() == 2 && !ticket.getIsNightTicket()) { // write determination for two-day passport
             log("two-day passport");
         } else {
             log("other");
