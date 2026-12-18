@@ -58,6 +58,7 @@ public class TicketBooth {
 
     // 一旦イメージだけ作ってます...
     // ちゃんとした対応は次回行います...
+    // #1on1: 続きがんばれ (2026/12/18)
     private static final PassportProduct OneDay = new PassportProduct(7400, 1, false);
     private static final PassportProduct TwoDay = new PassportProduct(13200, 2, false);
     private static final PassportProduct FourDay = new PassportProduct(22400, 4, false);
@@ -182,7 +183,16 @@ public class TicketBooth {
     public TicketBuyResult buyNightOnlyTwoDayPassport(Integer handedMoney) {
         doBuyPassport(handedMoney, nightOnlyTwoDayPassportQuantity, NIGHT_ONLY_TWO_DAY_PRICE);
         // trueというマジックナンバー(?)があるのが気になる...。
-        return new TicketBuyResult(new Ticket(NIGHT_ONLY_TWO_DAY_PRICE, TWO_DAY_AVAILABLE, true), handedMoney - NIGHT_ONLY_TWO_DAY_PRICE);
+        // #1on1: 確かにやっちゃうけど...どうにかしたくなるものではある (2026/12/18)
+        // どうにかする方が丁寧ではある。でもまあこのくらいだからいいやって妥協もある。のが現実。
+        // o 妥協の妥協
+        //  i e.g. /*night*/true
+        //  i boolean isNightTicket = true;
+        // o 理想
+        //  i booleanじゃないもので表現する
+        // TODO okamura 修行++: booleanじゃないもので表現する by jflute (2026/12/18)
+        return new TicketBuyResult(new Ticket(NIGHT_ONLY_TWO_DAY_PRICE, TWO_DAY_AVAILABLE, true),
+                handedMoney - NIGHT_ONLY_TWO_DAY_PRICE);
     }
 
     // done? okamura publicなbuyとprivateなbuyを区分けするテクニックがある by jflute (2026/10/01)
@@ -246,7 +256,6 @@ public class TicketBooth {
     private int calcChange(Integer handedMoney, int ticketPrice) {
         return handedMoney - ticketPrice;
     }
-    
 
     // #1on1: value的オブジェクト (2026/11/17)
     // DDDのvalue objectの話をからめて。

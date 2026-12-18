@@ -212,7 +212,9 @@ public class Step05ClassTest extends PlainTestCase {
         // #1on1: 価格が変わったらif文破綻、もう一つの破綻ケースは？ (2026/11/17)
         // $TwoDayがそもそもなくなったら → 確かになくなってもifは動き続ける
         // たまたま同じ価格の新しいパスポートが追加されたら...それも入っちゃう。
-        // TODO done okamura 同じ価格の新しいパスポートが追加されても修正なくifを存続させたい by jflute (2026/11/17)
+        // done okamura 同じ価格の新しいパスポートが追加されても修正なくifを存続させたい by jflute (2026/11/17)
+        // TODO okamura 日数と昼夜の二つの軸でチケット種別を識別しているが... by jflute (2026/12/18)
+        // 業務的には軸が増えるのはキリがなくあり得るので、軸が増えたりしても修正なくifを存続させたい。
         if (ticket.getNumberOfDays() == 2 && !ticket.getIsNightTicket()) { // write determination for two-day passport
             log("two-day passport");
         } else {
@@ -266,6 +268,7 @@ public class Step05ClassTest extends PlainTestCase {
      */
     public void test_class_moreFix_yourRefactoring() {
         // your confirmation code here
+        // TODO jflute 次回1on1このへん、絶賛リファクタリング中のようなので待つ (2026/12/18)
     }
 
     /**
